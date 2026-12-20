@@ -1,0 +1,54 @@
+name: campus-market
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./backend/.env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: sqlite:////data/campus_market.db
+      UPLOAD_DIR: /data/uploads
+      VECTOR_DB_DIR: /data/chroma
+      KNOWLEDGE_DIR: /app/backend/knowledge
+      EMBEDDING_MODEL_DIR: /app/backend/models/bge-small-zh-v1.5
+      TZ: Asia/Shanghai
+    volumes:
+      - campus_data:/data
+    expose:
+      - "8000"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "if command -v wget >/dev/null 2>&1; then wget -q -O - http://127.0.0.1/ >/dev/null; elif command -v curl >/dev/null 2>&1; then curl -fsS http://127.0.0.1/ >/dev/null; else nginx -t >/dev/null 2>&1 && test -s /run/nginx.pid; fi"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  campus_data:

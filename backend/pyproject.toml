@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "campus-market-backend"
+version = "0.1.0"
+description = "校园二手交易系统后端（M1 用户与权限 / M2 商品发布与管理 / M3 求购需求与解析 / M4 供需匹配与推荐）"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.168,<0.169",
+    "uvicorn>=0.51,<0.52",
+    "sqlalchemy>=2.0.23,<2.1",
+    "pydantic>=2.13,<3",
+    "pydantic-settings>=2.14,<3",
+    "PyJWT>=2.13,<3",
+    "bcrypt>=5.0,<6",
+    "python-multipart>=0.0.32,<1",
+    "email-validator>=2.3,<3",
+    "pymysql>=1.2.4,<2",
+    "Pillow>=12.2,<13",
+    "httpx>=0.28,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0,<10",
+]
+embeddings = [
+    "chromadb>=1.5,<2",
+    "sentence-transformers>=5,<6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

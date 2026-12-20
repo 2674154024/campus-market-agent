@@ -1,0 +1,16 @@
+{
+  "appId": "cn.edu.campusmarket.app",
+  "appName": "校园集市",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#f7f2e9",
+      "overlaysWebView": false
+    }
+  }
+}
